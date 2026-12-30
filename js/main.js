@@ -13,6 +13,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 
 /* 設定改變 → 重算 */
 ['shift','ver','range','key','bpb'].forEach(id=>$(id).addEventListener('input',render));
+$('key').addEventListener('input',()=>{if(OCR.R)assemble(OCR.R)});
 /* 切換簡譜 / 音名:把目前樂譜轉成新格式的文字 */
 let lastMode=$('mode').value;
 $('mode').addEventListener('input',()=>{
@@ -25,7 +26,7 @@ $('ver').addEventListener('input',buildOcButtons);
 document.querySelectorAll('.cl').forEach(i=>i.addEventListener('input',()=>{render();buildOcButtons()}));
 
 /* 初始載入:網址參數 > 上次草稿 > 預設範例 */
-buildPiano();buildPalette();buildSongList();
+buildPiano();buildPalette();buildSongList();initOCR();
 try{setTab(localStorage.getItem('oot-tab')||'game')}catch(e){setTab('game')}
 const u=loadFromURL();
 if(u.has){lastMode=$('mode').value;render();sel=cur.length-1;showSel(false)}

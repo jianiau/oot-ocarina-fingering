@@ -69,7 +69,7 @@
 
 <!-- ============ 右欄:分頁(遊戲 / 鍵盤 / 文字) ============ -->
 <section id="right">
- <nav id="tabs"><button data-t="game">🎮 遊戲</button><button data-t="piano">🎹 鍵盤</button><button data-t="text">📝 文字</button></nav>
+ <nav id="tabs"><button data-t="game">🎮 遊戲</button><button data-t="piano">🎹 鍵盤</button><button data-t="ocr">📷 看圖填譜</button><button data-t="text">📝 文字</button></nav>
 
  <div class="pane" id="t-game">
   <div class="row"><button class="p" id="gplay">▶ 開始</button><button id="gprev">⏮ 上一個音</button><button id="gnext">下一個音 ⏭</button><button id="gstop">■ 停止</button>
@@ -95,6 +95,32 @@
   <div class="hint" style="margin-top:10px">基本音(N64 / Switch 1):A=D4、C↓=F4、C→=A4、C←=B4、C↑=D5。修飾:R 升半音、Z 降半音、搖桿上 / 下升 / 降一個全音(可疊加,最多 ±3 半音),因此可吹出 B3–F5 的所有半音。搖桿微調實際上是連續的,需自行抓準音高,所以程式會優先選用 R/Z。</div>
  </div>
 
+ <div class="pane" id="t-ocr">
+  <div class="row"><button id="ofile">📁 開啟圖片</button><input type="file" id="ofilei" accept="image/*" hidden>
+   <span class="hint">或直接 <b>Ctrl/⌘+V</b> 貼上截圖、把圖片拖進來</span></div>
+  <div class="row"><button id="oshare">🖥 分享畫面</button><button id="ograb" class="p" disabled>📸 擷取這一格</button><button id="ounshare" disabled>停止分享</button>
+   <span class="hint">選影片所在的分頁,暫停在要抓的地方,回來按「擷取」</span></div>
+  <video id="ovid" muted playsinline hidden></video>
+  <canvas id="osrc" hidden></canvas><div id="oempty" class="hint">還沒有圖片。開啟、貼上或擷取一張有簡譜的圖。</div>
+  <div class="row">
+   <label title="簡譜的 1 是哪個音(與左欄同步)">調 1= <select id="okey"></select></label>
+   <label title="0 = 自動;字太細抓不到就調高,背景雜點太多就調低">門檻 <input type="range" id="othr" min="0" max="250" value="0" style="width:100px"> <span id="othrv" class="hint">自動</span></label>
+   <label><input type="checkbox" id="oauto" checked> 新圖片自動辨識</label>
+   <button id="orun">🔍 重新辨識</button><span id="omsg" class="hint">在圖上拖曳,框出「一排」簡譜(上下的點與底線都要框進去);框內拖曳可移動,拖邊 / 角可調整大小</span>
+  </div>
+  <canvas id="ocv" hidden></canvas>
+  <div class="row" id="ofix" hidden><span id="ofixl" class="hint"></span><span id="ofixb" class="seg"></span></div>
+  <div class="row"><input id="otext" spellcheck="false" placeholder="辨識結果(簡譜文字,可直接修改)" style="flex:1;font-family:ui-monospace,monospace"></div>
+  <div class="hint" id="ocheck"></div>
+  <div class="row"><button id="oins" class="p">➕ 加到樂譜(插在選取的音後面)</button><button id="orep">取代整份樂譜</button></div>
+  <details class="hint"><summary>辨識說明</summary>
+   標示顏色:<b style="color:#16a34a">綠框</b> 數字、<b style="color:#f97316">橘框</b> 信心較低、<b style="color:#06b6d4">青框</b> 八度點 / 附點、<b style="color:#a855f7">紫框</b> 底線、<b style="color:#eab308">黃框</b> 延長線 –、<b style="color:#9ca3af">灰框</b> 小節線、<b style="color:#ec4899">粉框</b> 連結線。
+   數字上方標示辨識結果(↑ 高八度、↓ 低八度),下方紫字是拍長。<br>
+   <b>點圖上的數字</b>可以改成正確的數字或「不是音符」,程式會記住你的校正,之後越辨識越準。<br>
+   動態琴譜:框選位置會記住,之後每次「擷取」都會自動用同一個框辨識,按「加到樂譜」就會接在後面。升降記號、三連音等較少見的符號可能抓不到,加入後再用左欄編輯器修正。
+  </details>
+ </div>
+
  <div class="pane" id="t-text">
   <div class="row"><label>文字格式 <select id="mode"><option value="num">簡譜</option><option value="note">音名</option></select></label><span class="hint">用輸入盤編輯時會自動改寫這裡的文字</span></div>
   <textarea id="src" spellcheck="false" placeholder="簡譜:1 2 3 4 5 6 7 1'   音名:C4 D4 F#4 Bb3"></textarea>
@@ -114,6 +140,7 @@
 <script src="js/songs.js"></script>
 <script src="js/export.js"></script>
 <script src="js/share.js"></script>
+<script src="js/ocr.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

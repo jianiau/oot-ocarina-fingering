@@ -27,6 +27,7 @@ function render(){
  if(sel>=cur.length)sel=cur.length-1;showSel(false);
  updLanes();buildGame();
  document.querySelectorAll('.w,.k').forEach(k=>k.classList.toggle('oc',!!fing(+k.dataset.m)));
+ $('okey').value=$('key').value;
  saveDraft();
 }
 
