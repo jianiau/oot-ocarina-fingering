@@ -1,556 +1,119 @@
 <!DOCTYPE html>
-<!-- Ocarina of Time 按法轉換器 | MIT License | 單一檔案,無外部相依 -->
+<!-- Ocarina of Time 按法轉換器 | MIT License | 無外部相依;js/ 皆為一般 script,可直接雙擊開啟 -->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時之笛 按法轉換器</title>
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f3ea;--card:#fffdf6;--fg:#22301f;--mut:#6b7566;--bd:#d8d2bd;--ac:#2e7d4f;--a:#3b82f6;--c:#eab308;--bad:#c0392b;--on:#fde68a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a14;--card:#1d261d;--fg:#e8ecdf;--mut:#9aa693;--bd:#344034;--ac:#5fc08a;--bad:#ff7b6b;--on:#4a4217}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Noto Sans TC",sans-serif}
-main{max-width:860px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:0 0 12px}
-section{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-h2{font-size:15px;margin:0 0 8px;color:var(--ac)}
-label{margin-right:12px;white-space:nowrap}
-select,input,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:5px 9px}
-textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace}
-button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
-.hint{color:var(--mut);font-size:13px}
-#out{display:flex;flex-wrap:wrap;gap:8px}
-.card{border:1px solid var(--bd);border-radius:10px;padding:6px 8px;min-width:76px;text-align:center;background:var(--bg)}
-.card{cursor:pointer}.lc{border:1px solid var(--bd);border-radius:8px;padding:2px 4px;text-align:center;font-size:12px;min-width:60px}.lc button{padding:0 8px;font-size:11px}#gwrap{display:flex;justify-content:center;margin-top:8px}#gc{width:100%;max-width:640px;height:480px;background:#0b0f14;border-radius:10px;touch-action:none}.card.on{background:var(--on);outline:2px solid var(--ac)}
-.card.bad{border-color:var(--bad)}
-.nm{font-size:12px;color:var(--mut)}
-.chip{display:inline-block;margin:3px 0;padding:3px 10px;border-radius:999px;font-weight:700;color:#111}
-.chip.a{background:var(--a);color:#fff}.chip.c{background:var(--c)}
-.sub{font-size:11px;color:var(--mut)}.badt{color:var(--bad);font-size:12px}
-#kbwrap{overflow-x:auto;padding-bottom:4px}
-#kb{position:relative;height:150px;margin:0 auto}
-.w,.k{position:absolute;top:0;border:1px solid var(--bd);cursor:pointer;user-select:none;text-align:center}
-.w{background:#fff;color:#333;height:150px;width:40px;border-radius:0 0 6px 6px;font-size:11px;padding-top:112px}
-.k{background:#222;color:#fff;height:92px;width:26px;z-index:2;border-radius:0 0 5px 5px;font-size:9px}
-.w.oc{background:#e3f3e8}.k.oc{background:#2f6b45}.chip.m{background:#a78bfa;color:#111;margin-left:2px}.w:active,.k:active{filter:brightness(.8)}
-.dot{display:block;font-size:10px;color:var(--ac);font-weight:700}
-#pad{display:flex;gap:8px;flex-wrap:wrap}
-#pad button{min-width:92px;padding:8px}
-pre{white-space:pre-wrap;margin:6px 0 0;font-size:13px}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main>
-<h1>🎵 時之笛 按法轉換器</h1>
 
-<section>
-<h2>1. 輸入樂譜</h2>
+<!-- ============ 頂部工具列:播放 / 速度 / 音色 / 匯出 / 分享;按法設定 ============ -->
+<header>
 <div class="row">
-<label>格式 <select id="mode"><option value="num">簡譜</option><option value="note">音名</option></select></label>
-<label id="keyl">調 1= <select id="key"></select></label>
-<label>範例 <select id="preset"><option value="">— 選擇歌曲 —</option></select></label>
+ <h1>🎵 時之笛 按法轉換器</h1>
+ <span class="grp"><button id="prev" title="上一個(←)">⏮</button><button class="p" id="play" title="播放 / 暫停(空白鍵)">▶ 播放</button><button id="next" title="下一個(→)">⏭</button><button id="stop">■</button></span>
+ <label>速度 <input id="bpm" type="number" value="100" min="30" max="300" style="width:64px"> BPM</label>
+ <label>音色 <select id="tim"><option value="ocarina">陶笛</option><option value="fc">FC 紅白機</option><option value="gb">Game Boy</option><option value="snes">SNES</option><option value="n64">N64</option><option value="sw">Switch</option></select></label>
+ <span class="grp"><button id="exp" title="以目前音色與速度匯出">⬇ WAV</button><button id="expmid" title="匯出標準 MIDI 檔">⬇ MIDI</button></span>
+ <button id="share">🔗 分享連結</button>
+ <span id="stat" class="hint"></span>
 </div>
-<div class="row"><button id="share">🔗 產生分享連結</button><input id="shareurl" readonly placeholder="按左邊按鈕產生連結(會自動複製)" style="flex:1;min-width:200px"><span id="sharemsg" class="hint"></span></div>
-<textarea id="src" spellcheck="false" placeholder="簡譜:1 2 3 4 5 6 7 1'   音名:C4 D4 F#4 Bb3"></textarea>
-<div class="hint" id="syn"></div>
-</section>
-
-<section>
-<h2>2. 設定</h2>
 <div class="row">
-<label>按法版本 <select id="ver"><option value="sw2d">Switch 2 重製版・預設配置</option><option value="sw2c">Switch 2 重製版・經典配置</option><option value="sw1">Switch 1 NSO</option><option value="n64">N64 原版</option><option value="custom">自訂</option></select></label>
-<label>音域 <select id="range"><option value="chrom">含升降音(B3–F5)</option><option value="basic">只用 5 個基本音</option></select></label>
-<label>移調(半音) <input id="shift" type="number" value="0" min="-24" max="24" style="width:70px"></label>
-<button id="auto" class="p">一鍵平移到可按範圍</button><label><input type="checkbox" id="octonly"> 只平移八度(保持原調)</label><span id="automsg" class="hint"></span>
-<label>速度 <input id="bpm" type="number" value="100" min="30" max="300" style="width:70px"> BPM</label>
+ <label>按法版本 <select id="ver"><option value="sw2d">Switch 2 重製版・預設配置</option><option value="sw2c">Switch 2 重製版・經典配置</option><option value="sw1">Switch 1 NSO</option><option value="n64">N64 原版</option><option value="custom">自訂</option></select></label>
+ <label>音域 <select id="range"><option value="chrom">含升降音(B3–F5)</option><option value="basic">只用 5 個基本音</option></select></label>
+ <label>移調 <input id="shift" type="number" value="0" min="-24" max="24" style="width:60px"> 半音</label>
+ <button id="auto" class="p">一鍵平移到可按範圍</button><label><input type="checkbox" id="octonly"> 只平移八度</label>
+ <span id="automsg" class="hint"></span>
 </div>
-<div class="row" id="cust" hidden>自訂按鍵名稱(D4/F4/A4/B4/D5):<input class="cl" value="A" size="4"><input class="cl" value="↓" size="4"><input class="cl" value="→" size="4"><input class="cl" value="←" size="4"><input class="cl" value="↑" size="4"> 升半音:<input class="cl" value="R" size="4"> 降半音:<input class="cl" value="ZL" size="4"> 搖桿上:<input class="cl" value="搖桿↑" size="6"> 搖桿下:<input class="cl" value="搖桿↓" size="6"></div>
+<div class="row" id="cust" hidden>自訂按鍵(D4/F4/A4/B4/D5):<input class="cl" value="A" size="3"><input class="cl" value="↓" size="3"><input class="cl" value="→" size="3"><input class="cl" value="←" size="3"><input class="cl" value="↑" size="3"> 升半音 <input class="cl" value="R" size="3"> 降半音 <input class="cl" value="ZL" size="3"> 搖桿上 <input class="cl" value="搖桿↑" size="5"> 搖桿下 <input class="cl" value="搖桿↓" size="5"></div>
+<div class="row" id="sharerow" hidden><input id="shareurl" readonly style="flex:1"><span id="sharemsg" class="hint"></span></div>
 <div class="hint" id="verhint"></div>
+</header>
+
+<div id="main">
+
+<!-- ============ 左欄:樂譜(歌曲、輸入盤、按法卡片) ============ -->
+<section id="left">
+ <div class="row">
+  <label>歌曲 <select id="song"></select></label>
+  <input id="sname" placeholder="歌名" style="width:140px">
+  <button id="ssave" title="以左邊的歌名儲存到瀏覽器">💾 儲存</button><button id="sdel">🗑 刪除</button>
+  <button id="sexp" title="把「我的歌曲」全部匯出成 JSON 備份">⬇ 備份</button><button id="simp" title="從 JSON 備份匯入">⬆ 匯入</button><input type="file" id="simpf" accept=".json,application/json" hidden>
+  <span id="smsg" class="hint"></span>
+ </div>
+ <div class="row">
+  <label title="簡譜的 1 是哪個音;數字鍵輸入與卡片上的簡譜都依這個">調 1= <select id="key"></select></label>
+  <label>每小節 <select id="bpb"><option>2</option><option>3</option><option selected>4</option><option>6</option></select> 拍</label>
+ </div>
+
+ <!-- 輸入盤:點按即可填譜,不必打符號 -->
+ <div id="pal">
+  <div class="row"><span class="lbl">拍長</span><span id="durs" class="seg"></span><button id="edot" title="附點:拍長 ×1.5(快捷鍵 .)">附點</button><button id="eext" title="延長 1 拍(快捷鍵 -)">延長+1</button></div>
+  <div class="row"><span class="lbl">修飾</span><span id="emod" class="seg"></span></div>
+  <div class="row"><span class="lbl">加入</span><span id="ebtn"></span><button id="erest" title="休止符(快捷鍵 0)">休止</button></div>
+  <div class="row"><button id="edel" title="刪除選取的音(Backspace)">⌫ 刪除</button><button id="eundo" title="Ctrl/⌘+Z">↶ 復原</button><button id="eredo" title="Ctrl/⌘+Shift+Z">↷ 重做</button><button id="eclr">清空</button>
+   <span class="lbl" style="margin-left:8px">數字鍵八度</span><span id="eoct" class="seg"></span></div>
+  <div class="row"><span id="emsg" class="hint"></span></div>
+  <details class="hint"><summary>鍵盤快捷鍵</summary>
+   <b>1–7</b> 加入簡譜音(依「調 1=」與「數字鍵八度」;按住 <b>Shift</b> 高八度、<b>Alt/Option</b> 低八度)、<b>0</b> 休止 ・
+   <b>← →</b> 選取前 / 後一個音 ・ <b>↑ ↓</b> 選取的音升 / 降半音(Shift = 八度)・
+   <b>[ ]</b> 拍長減半 / 加倍 ・ <b>.</b> 附點 ・ <b>-</b> 延長 1 拍 ・ <b>Backspace</b> 刪除 ・
+   <b>空白鍵</b> 播放 / 暫停 ・ <b>Ctrl/⌘+Z</b> 復原。新的音會插在選取的音後面。
+  </details>
+ </div>
+ <div class="row"><span id="pos" class="hint"></span><span id="cnt" class="hint"></span></div>
+ <div id="out"></div>
 </section>
 
-<section>
-<h2>3. 按法輸出</h2>
-<div class="row"><button id="prev">⏮ 上一個</button><button class="p" id="play">▶ 播放</button><button id="next">下一個 ⏭</button><button id="stop">■ 停止</button>
-<label>音色 <select id="tim"><option value="ocarina">陶笛(預設)</option><option value="fc">FC 紅白機</option><option value="gb">Game Boy</option><option value="snes">SNES 超級任天堂</option><option value="n64">N64</option><option value="sw">Switch</option></select></label>
-<button id="exp">⬇ 匯出 WAV</button></div>
-<div class="row"><span id="pos" class="hint"></span><span id="stat" class="hint"></span></div>
-<div class="hint">點擊卡片可跳到該音(暫停時會試聽)。快捷鍵:空白鍵 播放/暫停、←/→ 上一個/下一個。</div>
-<div id="out"></div>
-<pre id="txt"></pre>
+<!-- ============ 右欄:分頁(遊戲 / 鍵盤 / 文字) ============ -->
+<section id="right">
+ <nav id="tabs"><button data-t="game">🎮 遊戲</button><button data-t="piano">🎹 鍵盤</button><button data-t="text">📝 文字</button></nav>
+
+ <div class="pane" id="t-game">
+  <div class="row"><button class="p" id="gplay">▶ 開始</button><button id="gprev">⏮ 上一個音</button><button id="gnext">下一個音 ⏭</button><button id="gstop">■ 停止</button>
+   <label><input type="checkbox" id="gjudge"> 🎮 遊玩模式</label>
+   <label>判定 <select id="jscale"><option value="1.6">寬鬆</option><option value="1">標準</option><option value="0.7">嚴格</option></select></label>
+   <!-- ★ 下落方塊文字選項:要增減選項改這裡,繪製邏輯在 js/game.js gdraw() 內標示「★ 下落方塊文字」處 -->
+   <label>方塊文字 <select id="gtxt"><option value="both">都顯示</option><option value="name">音名</option><option value="key">按鍵</option><option value="none">不顯示</option></select></label>
+   <label>流速 <select id="gspd"><option value="4">慢</option><option value="2.5" selected>中</option><option value="1.6">快</option></select></label>
+   <span id="gpos" class="hint"></span></div>
+  <input type="range" id="gseek" min="0" max="0" step="0.05" value="0" style="width:100%">
+  <div id="gwrap"><canvas id="gc"></canvas></div>
+  <div id="gscore" class="hint"></div>
+  <details><summary class="hint">欄位排列與說明</summary>
+   <div class="row"><label>欄位排列 <select id="lmode"><option value="pos">依手把位置(建議)</option><option value="pitch">依音高</option><option value="custom">自訂</option></select></label><span class="hint">用 ◀ ▶ 調整順序(會記住)</span></div>
+   <div id="led" class="row"></div>
+   <div class="hint">音符落到底部白線時,同時按下該欄對應的按鍵(基本音 + 升降修飾)。<b>遊玩模式</b>:用鍵盤 <b>A S D F G H J K L</b>(畫面由左到右 9 欄)或點擊 / 觸控欄位來按;同一個音要同時按齊所有欄位。判定 PERFECT / GREAT / GOOD / MISS、計連擊與準確率。沒在播放時可自由演奏。在此分頁時,空白鍵 = 開始 / 暫停、← → = 上 / 下一個音。</div>
+  </details>
+ </div>
+
+ <div class="pane" id="t-piano">
+  <div class="row"><label><input type="checkbox" id="append" checked> 點擊時加入樂譜</label><span class="hint">綠色 = 時之笛可直接按出的音;音會插在選取的音後面</span></div>
+  <div id="kbwrap"><div id="kb"></div></div>
+  <div class="hint" style="margin-top:10px">基本音(N64 / Switch 1):A=D4、C↓=F4、C→=A4、C←=B4、C↑=D5。修飾:R 升半音、Z 降半音、搖桿上 / 下升 / 降一個全音(可疊加,最多 ±3 半音),因此可吹出 B3–F5 的所有半音。搖桿微調實際上是連續的,需自行抓準音高,所以程式會優先選用 R/Z。</div>
+ </div>
+
+ <div class="pane" id="t-text">
+  <div class="row"><label>文字格式 <select id="mode"><option value="num">簡譜</option><option value="note">音名</option></select></label><span class="hint">用輸入盤編輯時會自動改寫這裡的文字</span></div>
+  <textarea id="src" spellcheck="false" placeholder="簡譜:1 2 3 4 5 6 7 1'   音名:C4 D4 F#4 Bb3"></textarea>
+  <div class="hint" id="syn"></div>
+  <h2>按法文字輸出</h2>
+  <pre id="txt"></pre>
+ </div>
 </section>
+</div>
 
-<section>
-<h2>4. 遊戲模式(音符下落)</h2>
-<div class="row"><button class="p" id="gplay">▶ 開始</button><button id="gprev">⏮ 上一個音</button><button id="gnext">下一個音 ⏭</button><button id="gstop">■ 停止</button>
-<label><input type="checkbox" id="gjudge"> 🎮 遊玩模式</label>
-<label>判定 <select id="jscale"><option value="1.6">寬鬆</option><option value="1">標準</option><option value="0.7">嚴格</option></select></label>
-<!-- ★ 下落方塊文字選項:要增減選項改這裡,繪製邏輯在 gdraw() 內標示「★ 下落方塊文字」處 -->
-<label>方塊文字 <select id="gtxt"><option value="both">都顯示</option><option value="name">音名</option><option value="key">按鍵</option><option value="none">不顯示</option></select></label>
-<label>流速 <select id="gspd"><option value="4">慢</option><option value="2.5" selected>中</option><option value="1.6">快</option></select></label>
-<span id="gpos" class="hint"></span></div>
-<input type="range" id="gseek" min="0" max="0" step="0.05" value="0" style="width:100%">
-<div id="gwrap"><canvas id="gc"></canvas></div>
-<div id="gscore" class="hint"></div>
-<div class="row"><label>欄位排列 <select id="lmode"><option value="pos">依手把位置(建議)</option><option value="pitch">依音高</option><option value="custom">自訂</option></select></label><span class="hint">用 ◀ ▶ 調整順序(會記住)</span></div>
-<div id="led" class="row"></div>
-<div class="hint">音符落到底部白線時,同時按下該欄對應的按鍵(基本音 + 升降修飾)。欄位名稱依所選的按法版本顯示。<br>
-<b>遊玩模式</b>:開啟後可用鍵盤 <b>A S D F G H J K L</b>(對應畫面由左到右 9 欄),或直接點擊 / 觸控欄位來按;同一個音需要同時按齊所有欄位。按對會發出笛聲並判定 PERFECT / GREAT / GOOD / MISS、計連擊與準確率。沒有在播放時也能直接按鍵自由演奏。關閉時為純觀看(自動播放示範音)。</div>
-</section>
-
-<section>
-<h2>5. 鍵盤 / 時之笛按鈕</h2>
-<div class="row"><label><input type="checkbox" id="append" checked> 點擊時寫入輸入框</label><span class="hint">綠色標記 = 時之笛可直接按出的音</span></div>
-<div id="kbwrap"><div id="kb"></div></div>
-<h2 style="margin-top:12px">時之笛按鈕</h2>
-<div class="row"><label>搭配修飾 <select id="padmod"><option value="0">無</option><option value="1">R(升半音 +1)</option><option value="-1">Z(降半音 −1)</option><option value="2">搖桿上(+2)</option><option value="-2">搖桿下(−2)</option><option value="3">R + 搖桿上(+3)</option><option value="-3">Z + 搖桿下(−3)</option></select></label></div>
-<div id="pad"></div>
-</section>
-<div class="hint">基本音(N64 / Switch 1):A=D4、C↓=F4、C→=A4、C←=B4、C↑=D5。修飾:R 升半音、Z 降半音、搖桿上/下升/降一個全音(可疊加,最多 ±3 半音),因此可吹出 B3–F5 的所有半音。搖桿微調實際上是連續的,需自行抓準音高,所以程式會優先選用 R/Z。</div>
-</main>
-<script>
-/* ============ 設定區(常改的地方) ============
- * OC   :時之笛 5 個基本音的 MIDI 編號 D4 F4 A4 B4 D5
- * PRE  :範例歌曲(音名格式)
- * COST :各偏移量的「難度」,數字越小越優先(見 fing())
- */
-const OC=[62,65,69,71,74];
-/* ============ 按法計算:MIDI → 基本音 + 修飾(R/Z/搖桿) ============ */
-const COST={0:0,1:1,'-1':1,2:1.5,'-2':1.5,3:2.5,'-3':2.5};
-function fing(m){const ch=$('range').value==='chrom';let b=null;OC.forEach((x,i)=>{const o=m-x;if(Math.abs(o)>3||(!ch&&o!==0))return;const c=COST[o];if(!b||c<b.c)b={i,o,c}});return b}
-function approx(m){for(let d=1;d<40;d++){if(fing(m-d))return m-d;if(fing(m+d))return m+d}return 62}
-const MODS={'1':['R'],'2':['U'],'3':['R','U'],'-1':['Z'],'-2':['D'],'-3':['Z','D']};
-function modl(){const v=$('ver').value;if(v==='custom'){const c=[...document.querySelectorAll('.cl')].map(i=>i.value);return{R:c[5],Z:c[6],U:c[7],D:c[8]}}if(v==='sw2d')return{R:'↑',Z:'↓',U:'左搖桿↑',D:'左搖桿↓'};if(v==='sw2c')return{R:'L',Z:'ZL',U:'左搖桿↑',D:'左搖桿↓'};return v==='n64'?{R:'R',Z:'Z',U:'搖桿↑',D:'搖桿↓'}:{R:'R',Z:'ZL',U:'左搖桿↑',D:'左搖桿↓'}}
-function fchip(f){const L=modl();return chip(f.i)+(f.o?`<div>${MODS[f.o].map(k=>`<span class="chip m">${L[k]}</span>`).join('')}</div>`:'')}
-function fdesc(f){const L=modl();return [labels().main[f.i]].concat(f.o?MODS[f.o].map(k=>L[k]):[]).join('+')}
-const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const nm=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
-const $=id=>document.getElementById(id);
-const KEYS=[['C',0],['C#/Db',1],['D',2],['Eb',3],['E',4],['F',5],['F#',6],['G',7],['Ab',8],['A',9],['Bb',10],['B',11]];
-KEYS.forEach(([n,v])=>$('key').add(new Option(n,v)));
-const DEG=[0,2,4,5,7,9,11],DN=['1','#1','2','#2','3','4','#4','5','#5','6','#6','7'];
-const BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const PRE={'薩爾達搖籃曲':'B4:2 D5 A4:3 B4:2 D5 A4:3','艾波娜之歌':'D5 B4 A4:2 D5 B4 A4:2 D5 B4 A4 B4 A4:2',
-'太陽之歌':'A4 F4 D5:2 A4 F4 D5:2','時之歌':'A4 D4 F4:2 A4 D4 F4:2','暴風雨之歌':'D4 F4 D5:2 D4 F4 D5:2',
-'森林的小步舞曲':'D4 D5 B4 A4 B4 A4','火焰的波麗露':'F4 D4 F4 D4 A4 F4 A4 F4','水之小夜曲':'D4 F4 A4 A4 B4',
-'精神的安魂曲':'D4 F4 D4 A4 F4 D4','暗影的夜想曲':'B4 A4 A4 D4 B4 A4 F4','光明的序曲':'D5 A4 D5 A4 B4 D5'};
-for(const k in PRE)$('preset').add(new Option(k,k));
-
-/* ============ 樂譜解析:簡譜 / 音名 → [{m: MIDI|null, b: 拍數}] ============ */
-function parse(){
- const s=$('src').value,ev=[],err=[];
- const push=(m,b)=>ev.push({m,b});
- if($('mode').value==='num'){
-  const tk=+$('key').value,re=/([#b♯♭]?)([0-7])([',’]*)(?::(\d+(?:\.\d+)?))?|(-)/g;let x;
-  while((x=re.exec(s))){
-   if(x[5]){if(ev.length)ev[ev.length-1].b+=1;continue}
-   const d=+x[2],b=x[4]?+x[4]:1;
-   if(d===0){push(null,b);continue}
-   const acc=/[#♯]/.test(x[1])?1:/[b♭]/.test(x[1])?-1:0;
-   const o=(x[3].match(/['’]/g)||[]).length-(x[3].match(/,/g)||[]).length;
-   push(60+tk+DEG[d-1]+acc+12*o,b);
-  }
- }else{
-  s.split(/[\s|]+/).filter(Boolean).forEach(t=>{
-   if(t==='-'){if(ev.length)ev[ev.length-1].b+=1;return}
-   let m=t.match(/^[0rR](?::(\d+(?:\.\d+)?))?$/);
-   if(m){push(null,m[1]?+m[1]:1);return}
-   m=t.match(/^([A-Ga-g])([#b♯♭]?)(-?\d)?(?::(\d+(?:\.\d+)?))?$/);
-   if(!m){err.push(t);return}
-   const acc=/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0,o=m[3]!==undefined?+m[3]:4;
-   push((o+1)*12+BASE[m[1].toUpperCase()]+acc,m[4]?+m[4]:1);
-  });
- }
- return{ev,err};
-}
-/* ============ 按鍵名稱:各版本配置(新增版本改這裡 + <select id="ver">) ============ */
-function labels(){
- const v=$('ver').value,main=['A','C↓','C→','C←','C↑'];
- let sub=['','','','',''];
- if(v==='sw1')sub=['A 鍵','右搖桿 ↓','右搖桿 →','右搖桿 ←','右搖桿 ↑'];
- if(v==='sw2d')return{main:['L','R','A','Y','X'],sub:['','','','','']};
- if(v==='sw2c')return{main:['R','B','A','Y','X'],sub:['','','','','']};
- if(v==='custom'){const c=[...document.querySelectorAll('.cl')].map(i=>i.value);return{main:c,sub}}
- return{main,sub};
-}
-function chip(i){const L=labels();return `<span class="chip ${i===0&&!/^sw2/.test($('ver').value)?'a':'c'}">${L.main[i]}</span>${L.sub[i]?`<div class="sub">${L.sub[i]}</div>`:''}`}
-let cur=[];
-function render(){
- const {ev,err}=parse(),sh=+$('shift').value||0;
- $('syn').textContent=$('mode').value==='num'
-  ?"簡譜:數字 1–7,高八度加 ' ,低八度加 , ,升降 #1 b3,休止 0,延長 - 或 1:2(2 拍)"
-  :"音名:C4 F#4 Bb3(省略八度=4),休止 0 或 r,延長 - 或 D4:2(2 拍)。"+(err.length?" ⚠ 無法辨識:"+err.join(' '):'');
- $('cust').hidden=$('ver').value!=='custom';
- $('verhint').textContent={sw2d:'Switch 2 重製版・預設配置:L/R/A/Y/X = D4/F4/A4/B4/D5,↑ 升半音、↓ 降半音,左搖桿上下 = 升降全音。',sw2c:'Switch 2 重製版・經典配置:R/B/A/Y/X = D4/F4/A4/B4/D5,L 升半音、ZL 降半音,左搖桿上下 = 升降全音。',sw1:'Switch NSO 的 N64:右搖桿 = C 鍵。',n64:'N64 原版:A 與 4 個 C 鍵。',custom:''}[$('ver').value];
- cur=ev.map(e=>e.m===null?{rest:1,b:e.b}:{m:e.m+sh,b:e.b,f:fing(e.m+sh)});
- const out=$('out');out.innerHTML='';let ok=0,tot=0,txt=[];
- cur.forEach((e,n)=>{
-  const d=document.createElement('div');d.className='card';d.id='c'+n;
-  const bt=e.b!==1?` <span class="nm">×${e.b}</span>`:'';
-  if(e.rest){d.innerHTML=`<div class="nm">休止${bt}</div><div>—</div>`;txt.push('(休)')}
-  else{tot++;
-   if(e.f){ok++;d.innerHTML=`<div class="nm">${nm(e.m)}${bt}</div>${fchip(e.f)}`;txt.push(fdesc(e.f))}
-   else{const am=approx(e.m);d.classList.add('bad');d.innerHTML=`<div class="nm">${nm(e.m)}${bt}</div><div class="badt">✗ 無法按</div><div class="sub">近似 ${nm(am)}</div>${fchip(fing(am))}`;txt.push('✗'+nm(e.m))}}
-  d.onclick=()=>go(n);out.appendChild(d);
- });
- $('stat').textContent=tot?`可按 ${ok}/${tot} 個音`:'';
- $('txt').textContent=txt.join(' → ');
- if(idx>=cur.length)idx=0;if(playing||idx>0)mark(idx);
- updLanes();buildGame();
- document.querySelectorAll('.w,.k').forEach(k=>k.classList.toggle('oc',!!fing(+k.dataset.m)))
-}
-$('auto').onclick=()=>{
- const ns=parse().ev.filter(e=>e.m!==null);if(!ns.length)return;
- const oct=$('octonly').checked;let best=null;
- for(let s=-24;s<=24;s++){
-  if(oct&&s%12!==0)continue;
-  let c=0,cost=0;ns.forEach(e=>{const f=fing(e.m+s);if(f){c++;cost+=f.c}});
-  const k=[-c,cost,Math.abs(s)];
-  if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={s,k,c};
- }
- $('shift').value=best.s;render();
- const lo=Math.min(...ns.map(e=>e.m)),hi=Math.max(...ns.map(e=>e.m));
- $('automsg').textContent=`已平移 ${best.s>0?'+':''}${best.s} 半音(${nm(lo)}–${nm(hi)} → ${nm(lo+best.s)}–${nm(hi+best.s)}),可按 ${best.c}/${ns.length}`+(best.c<ns.length?`;樂譜音域共 ${hi-lo} 半音,超過可按範圍,仍有 ${ns.length-best.c} 個音需改編`:'');
-};
-['mode','key','shift','ver','range'].forEach(id=>$(id).addEventListener('input',render));
-$('src').addEventListener('input',render);
-document.querySelectorAll('.cl').forEach(i=>i.addEventListener('input',()=>{render();buildPad()}));
-$('ver').addEventListener('input',buildPad);
-$('preset').onchange=e=>{const v=PRE[e.target.value];if(!v)return;$('mode').value='note';$('shift').value=0;$('src').value=v;render()};
-
-/* ============ 音效(Web Audio) ============ */
-let ctx=null;
-function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
-/* 音色表:w=[波形或脈衝占空比, 頻率倍數, 音量];a=起音;g=音量;dec=衰減到的比例(省略=持續);r=收音;vib=[顫音Hz,深度];lp=低通 */
-const TIM={
- ocarina:{w:[['sine',1,1],['triangle',1,.15]],a:.04,g:.35,r:.08,vib:[5,.004]},
- fc:{w:[[.5,1,1]],a:.004,g:.16,r:.03},
- gb:{w:[[.25,1,1]],a:.004,g:.18,dec:.4,r:.03},
- snes:{w:[['triangle',1,.75],['sawtooth',1,.22],['sine',2,.15]],a:.035,g:.34,dec:.65,r:.18,vib:[5.2,.003],lp:1250},
- n64:{w:[['triangle',1,.8],['sine',2,.2],['sawtooth',1,.12]],a:.06,g:.3,r:.12,vib:[4.5,.003],lp:2200},
- sw:{w:[['sine',1,1],['sine',2,.42],['triangle',3,.14],['sine',4,.06],['sine',6.8,.03]],a:.006,g:.34,dec:.04,r:.48,lp:2600}
-};
-function pulse(c,d){const N=32,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*d);return c.createPeriodicWave(re,im)}
-/* c 可傳入 OfflineAudioContext 以匯出聲音檔 */
-function tone(m,t,dur,dest,c){
- c=c||ac();dest=dest||c.destination;
- const P=TIM[$('tim').value]||TIM.ocarina,f=440*Math.pow(2,(m-69)/12);
- const g=c.createGain(),mix=c.createGain(),src=[];let o2=mix;
- if(P.lp){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.lp;mix.connect(lp);o2=lp}
- o2.connect(g);g.connect(dest);
- P.w.forEach(([ty,mu,gn])=>{
-  const o=c.createOscillator(),og=c.createGain();
-  if(typeof ty==='number')o.setPeriodicWave(pulse(c,ty));else o.type=ty;
-  o.frequency.value=f*mu;og.gain.value=gn;o.connect(og);og.connect(mix);src.push(o);
-  if(P.vib){const lf=c.createOscillator(),lg=c.createGain();lf.frequency.value=P.vib[0];lg.gain.value=f*mu*P.vib[1];lf.connect(lg);lg.connect(o.frequency);src.push(lf)}
- });
- const r=Math.min(P.r,dur*.4),rs=t+Math.max(P.a+.001,dur-r);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P.g,t+P.a);
- if(P.dec)g.gain.exponentialRampToValueAtTime(P.g*P.dec,rs);else g.gain.setValueAtTime(P.g*.9,rs);
- g.gain.linearRampToValueAtTime(0,t+dur);
- src.forEach(x=>{x.start(t);x.stop(t+dur+.05)});
-}
-
-/* ============ 播放控制:逐音排程,可暫停 / 繼續 / 前後移動 ============ */
-let idx=0,playing=false,tmr=null,master=null;
-const beat=()=>60/(+$('bpm').value||100);
-function mark(n){
- document.querySelectorAll('.card.on').forEach(x=>x.classList.remove('on'));
- const el=$('c'+n);if(el){el.classList.add('on');el.scrollIntoView({block:'nearest',inline:'nearest'})}
- $('pos').textContent=cur.length?`第 ${n+1}/${cur.length} 個`:'';
-}
-function silence(){if(master){master.disconnect();master=null}}
-function sound(n){
- const e=cur[n];if(!e||e.rest)return;silence();
- const c=ac();master=c.createGain();master.connect(c.destination);
- tone(e.f?e.m:approx(e.m),c.currentTime+.01,Math.min(e.b*beat(),2)*.95,master);
-}
-function step(){
- if(!playing)return;
- if(idx>=cur.length){stop();return}
- mark(idx);sound(idx);
- tmr=setTimeout(()=>{idx++;step()},cur[idx].b*beat()*1000);
-}
-function pause(){playing=false;clearTimeout(tmr);silence();$('play').textContent='▶ 繼續'}
-function stop(){
- playing=false;clearTimeout(tmr);silence();idx=0;$('play').textContent='▶ 播放';
- document.querySelectorAll('.card.on').forEach(x=>x.classList.remove('on'));$('pos').textContent='';
-}
-function go(n){
- if(!cur.length)return;
- n=Math.max(0,Math.min(cur.length-1,n));clearTimeout(tmr);silence();idx=n;mark(idx);
- if(playing)step();else sound(idx);
-}
-$('play').onclick=()=>{
- if(playing){pause();return}
- if(!cur.length)return;if(idx>=cur.length)idx=0;
- gstop();playing=true;$('play').textContent='⏸ 暫停';step();
-};
-$('stop').onclick=stop;
-$('prev').onclick=()=>go(idx-1);
-$('next').onclick=()=>go(idx+1);
-document.addEventListener('keydown',e=>{
- if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;
- if(e.code==='Space'){e.preventDefault();$('play').click()}
- else if(e.key==='ArrowLeft'){e.preventDefault();go(idx-1)}
- else if(e.key==='ArrowRight'){e.preventDefault();go(idx+1)}
-});
-
-/* ============ 匯出 WAV(OfflineAudioContext 離線合成 → 16-bit PCM) ============ */
-$('exp').onclick=async()=>{
- if(!cur.length)return;
- const sr=44100,b=beat();let tot=0;cur.forEach(e=>tot+=e.b*b);
- const oc=new OfflineAudioContext(1,Math.ceil((tot+1)*sr),sr);let t=.05;
- cur.forEach(e=>{const d=e.b*b;if(!e.rest)tone(e.f?e.m:approx(e.m),t,d*.95,null,oc);t+=d});
- $('stat').textContent='匯出中…';
- const x=(await oc.startRendering()).getChannelData(0),n=x.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
- const w=(o,s)=>[...s].forEach((ch,i)=>v.setUint8(o+i,ch.charCodeAt(0)));
- w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
- for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ab],{type:'audio/wav'}));
- a.download=`ocarina-${$('tim').value}.wav`;document.body.appendChild(a);a.click();a.remove();
- $('stat').textContent='已匯出 WAV(若沒有開始下載,請改用本機或 GitHub Pages 版本)';
-};
-
-/* ============ 遊戲模式:音符下落(獨立的 AudioContext,以其時鐘驅動畫面) ============
- * 欄位順序(共 9 欄):0=降半音 1=搖桿↓ | 2~6=D4 F4 A4 B4 D5 | 7=搖桿↑ 8=升半音
- * 每個音 = 基本音欄 + 需要同時按的修飾欄 */
-const LEAD=2,LK={Z:0,D:1,U:7,R:8};
-const LCOL=['#2dd4bf','#f472b6','#60a5fa','#f87171','#4ade80','#facc15','#c084fc','#f472b6','#fb923c'];
-const LSUB=['降半音','降全音','D4','F4','A4','B4','D5','升全音','升半音'];
-let GN=[],GT=0,gctx=null,gmaster=null,gstate='idle',gpos=-LEAD,gstart=0,gdrag=false;
-function buildGame(){
- gstop();GN=[];let t=0;const b=beat();
- cur.forEach(e=>{
-  const d=e.b*b;
-  if(!e.rest){const m=e.f?e.m:approx(e.m),f=e.f||fing(m),ln=[2+f.i];if(f.o)MODS[f.o].forEach(k=>ln.push(LK[k]));GN.push({t,d,ln,m,bad:!e.f,nm:nm(e.m)})}
-  t+=d;
- });
- GT=t;$('gseek').max=GT.toFixed(2);resetJudge(-1e9);
-}
-const gnow=()=>gstate==='idle'?gpos:gctx.currentTime-gstart;
-function gsched(from){
- if(gmaster)gmaster.disconnect();
- gmaster=gctx.createGain();gmaster.connect(gctx.destination);
- if(jOn())return;
- GN.forEach(n=>{if(n.t>=from-.001)tone(n.m,gstart+n.t,n.d*.95,gmaster,gctx)});
-}
-function gstop(){
- if(gmaster){gmaster.disconnect();gmaster=null}
- if(gctx&&gctx.state==='suspended')gctx.resume();
- gstate='idle';gpos=-LEAD;$('gplay').textContent='▶ 開始';
-}
-function gseekTo(p){
- p=Math.max(-LEAD,Math.min(GT,p));
- if(jOn())resetJudge(p);
- if(gstate==='idle')gpos=p;else{gstart=gctx.currentTime-p;gsched(p)}
-}
-$('gplay').onclick=async()=>{
- if(gstate==='playing'){await gctx.suspend();gstate='paused';$('gplay').textContent='▶ 繼續';return}
- if(gstate==='paused'){await gctx.resume();gstate='playing';$('gplay').textContent='⏸ 暫停';return}
- if(!GN.length)return;
- stop();
- if(!gctx)gctx=new (window.AudioContext||window.webkitAudioContext)();
- await gctx.resume();gstart=gctx.currentTime-gpos;resetJudge(gpos);gsched(gpos);
- gstate='playing';$('gplay').textContent='⏸ 暫停';
-};
-$('gstop').onclick=gstop;
-$('gprev').onclick=()=>{const n=gnow();let p=-LEAD;GN.forEach(x=>{if(x.t<n-.2)p=x.t});gseekTo(p)};
-$('gnext').onclick=()=>{const n=gnow(),x=GN.find(x=>x.t>n+.05);if(x)gseekTo(x.t)};
-$('gseek').addEventListener('pointerdown',()=>gdrag=true);
-$('gseek').addEventListener('pointerup',()=>gdrag=false);
-$('gseek').addEventListener('input',()=>gseekTo(+$('gseek').value));
-$('bpm').addEventListener('input',buildGame);
-/* ---------- 欄位順序(可調整):LORD[畫面位置] = 邏輯欄位;LPOS 為反查 ---------- */
-const LPRE={sw2d:[1,7,0,8,2,3,5,6,4],sw2c:[1,7,0,8,5,6,4,3,2],pad:[1,7,0,8,5,3,6,4,2]};
-let LORD=[0,1,2,3,4,5,6,7,8],LPOS=[],lmode='pos',lcustom=null;
-const lnames=()=>{const L=labels(),M=modl();return [M.Z,M.D,L.main[0],L.main[1],L.main[2],L.main[3],L.main[4],M.U,M.R]};
-function saveLanes(){try{localStorage.setItem('oot-lanes',JSON.stringify({m:lmode,c:lcustom}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('oot-lanes')||'null');if(o&&Array.isArray(o.c)&&o.c.length===9&&[...o.c].sort().join()==='0,1,2,3,4,5,6,7,8'){lcustom=o.c;lmode=o.m}else if(o&&['pos','pitch'].includes(o.m))lmode=o.m}catch(e){}
-function updLanes(){
- const v=$('ver').value;
- LORD=lmode==='pitch'?[0,1,2,3,4,5,6,7,8]:(lmode==='custom'&&lcustom)?lcustom.slice():(LPRE[v]||LPRE.pad).slice();
- LPOS=[];LORD.forEach((l,p)=>LPOS[l]=p);$('lmode').value=lmode;
- const nz=lnames(),e=$('led');e.innerHTML='';
- LORD.forEach((l,p)=>{
-  const d=document.createElement('div');d.className='lc';
-  d.innerHTML=`<div><b>${nz[l]}</b></div><div class="sub">${LSUB[l]}</div>`;
-  const a=document.createElement('button'),b=document.createElement('button');a.textContent='◀';b.textContent='▶';
-  a.onclick=()=>moveLane(p,-1);b.onclick=()=>moveLane(p,1);d.append(a,b);e.appendChild(d);
- });
-}
-function moveLane(p,d){const q=p+d;if(q<0||q>8)return;const a=LORD.slice();[a[p],a[q]]=[a[q],a[p]];lcustom=a;lmode='custom';saveLanes();updLanes()}
-$('lmode').onchange=e=>{lmode=e.target.value;if(lmode==='custom'&&!lcustom)lcustom=LORD.slice();saveLanes();updLanes()};
-
-/* ---------- 遊玩模式:輸入、判定、計分 ---------- */
-const GK='asdfghjkl',LEFF={0:-1,1:-2,7:2,8:1},held=new Set(),ptr=new Map();
-let js={},gj=null;
-const jOn=()=>$('gjudge').checked;
-const Wd=()=>[.05,.09,.14].map(x=>x*(+$('jscale').value||1));
-function resetJudge(from){
- js={p:0,g:0,o:0,miss:0,combo:0,max:0,pts:0,n:0,done:false};gj=null;
- GN.forEach(n=>{n.hit={};n.res=n.t<from-.001?'skip':null;if(n.res===null)js.n++});
-}
-function gaudio(){
- if(!gctx)gctx=new (window.AudioContext||window.webkitAudioContext)();
- if(gctx.state==='suspended'&&gstate!=='paused')gctx.resume();
- if(!gmaster){gmaster=gctx.createGain();gmaster.connect(gctx.destination)}
-}
-function judge(n){
- const W=Wd(),offs=n.ln.map(x=>n.hit[x]),worst=Math.max(...offs.map(Math.abs)),avg=offs.reduce((a,b)=>a+b,0)/offs.length;
- let g,pt,col;
- if(worst<=W[0]){g='PERFECT';pt=100;col='#fde047';js.p++}else if(worst<=W[1]){g='GREAT';pt=70;col='#4ade80';js.g++}else{g='GOOD';pt=40;col='#60a5fa';js.o++}
- n.res=g;js.pts+=pt;js.combo++;js.max=Math.max(js.max,js.combo);
- gj={txt:g+(avg>.03?' · LATE':avg<-.03?' · EARLY':''),col,t:performance.now()};
- gaudio();tone(n.m,gctx.currentTime+.005,Math.min(n.d,2)*.95,gmaster,gctx);
-}
-function lanePress(l){
- if(!jOn())return;
- held.add(l);
- if(gstate==='playing'){
-  const now=gnow(),w=Wd()[2];let best=null;
-  GN.forEach(n=>{if(n.res===null&&n.ln.includes(l)&&n.hit[l]===undefined){const dt=Math.abs(now-n.t);if(dt<=w&&(!best||dt<best.dt))best={n,dt}}});
-  if(best){const n=best.n;n.hit[l]=now-n.t;if(n.ln.every(x=>n.hit[x]!==undefined))judge(n);return}
- }
- if(l>=2&&l<=6){ // 自由演奏:基本音 + 目前按住的修飾
-  let o=0;held.forEach(x=>{o+=LEFF[x]||0});o=Math.max(-3,Math.min(3,o));
-  gaudio();tone(OC[l-2]+o,gctx.currentTime+.005,.45,gmaster,gctx);
- }
-}
-document.addEventListener('keydown',e=>{
- if(!jOn()||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
- const p=GK.indexOf(e.key.toLowerCase());if(p<0)return;e.preventDefault();lanePress(LORD[p]);
-});
-document.addEventListener('keyup',e=>{const p=e.key.length===1?GK.indexOf(e.key.toLowerCase()):-1;if(p>=0)held.delete(LORD[p])});
-window.addEventListener('blur',()=>held.clear());
-$('gc').addEventListener('pointerdown',e=>{
- if(!jOn())return;e.preventDefault();$('gc').setPointerCapture(e.pointerId);
- const l=LORD[Math.max(0,Math.min(8,Math.floor(e.offsetX/($('gc').clientWidth/9))))];ptr.set(e.pointerId,l);lanePress(l);
-});
-const prel=e=>{const l=ptr.get(e.pointerId);if(l!==undefined){held.delete(l);ptr.delete(e.pointerId)}};
-$('gc').addEventListener('pointerup',prel);$('gc').addEventListener('pointercancel',prel);
-$('gjudge').addEventListener('change',()=>{resetJudge(gstate==='idle'?-1e9:gnow());if(gstate!=='idle')gsched(gnow())});
-$('jscale').addEventListener('change',()=>{});
-function scoreText(){
- const acc=js.n?js.pts/js.n:0,rk=acc>=95?'S':acc>=85?'A':acc>=70?'B':acc>=50?'C':'D';
- return `PERFECT ${js.p} · GREAT ${js.g} · GOOD ${js.o} · MISS ${js.miss} · 最大連擊 ${js.max} · 準確率 ${acc.toFixed(1)}%`+(js.done?` · 評級 ${rk}`:'');
-}
-const gc=$('gc'),gx=gc.getContext('2d');
-function gdraw(){
- const dpr=window.devicePixelRatio||1,W=gc.clientWidth,H=gc.clientHeight;
- if(W&&(gc.width!==Math.round(W*dpr)||gc.height!==Math.round(H*dpr))){gc.width=Math.round(W*dpr);gc.height=Math.round(H*dpr)}
- gx.setTransform(dpr,0,0,dpr,0,0);
- const now=gnow(),LH=48,J=H-LH,look=+$('gspd').value,pps=J/look,lw=W/9,b=beat();
- if(gstate!=='idle'&&now>GT+.6){if(jOn())js.done=true;gstop()}
- if(jOn()&&gstate==='playing')GN.forEach(n=>{if(n.res===null&&now>n.t+Wd()[2]){n.res='MISS';js.miss++;js.combo=0;gj={txt:'MISS',col:'#ef4444',t:performance.now()}}});
- gx.fillStyle='#0b0f14';gx.fillRect(0,0,W,H);
- for(let i=0;i<9;i++){gx.fillStyle=i%2?'#0f151c':'#121a23';gx.fillRect(i*lw,0,lw,J)}
- gx.lineWidth=1;gx.strokeStyle='#1f2b38';for(let i=1;i<9;i++){gx.beginPath();gx.moveTo(i*lw,0);gx.lineTo(i*lw,J);gx.stroke()}
- for(let k=Math.max(0,Math.floor(now/b));k<=Math.ceil((now+look)/b);k++){
-  const y=J-(k*b-now)*pps;gx.strokeStyle=k%4?'#1c2733':'#34475a';gx.beginPath();gx.moveTo(0,y);gx.lineTo(W,y);gx.stroke();
- }
- const act=new Set(),nz=lnames();
- GN.forEach(n=>{
-  const yh=J-(n.t-now)*pps,yt=J-(n.t+n.d*.95-now)*pps;
-  if(yt>J||yh<0)return;
-  const on=n.t<=now&&now<=n.t+n.d*.95,bot=Math.min(yh,J);let top=Math.max(yt,0);
-  n.ln.forEach((l,j)=>{
-   const x=LPOS[l]*lw+3,w=lw-6;if(on)act.add(l);
-   gx.shadowColor=LCOL[l];gx.shadowBlur=on?16:0;gx.fillStyle=LCOL[l];gx.globalAlpha=j?.85:1;
-   /* ★ 下落方塊文字:gtxt = both 都顯示 / name 音名 / key 按鍵 / none 不顯示
-      基本音欄(j===0)可顯示「音名」;每個方塊都可顯示該欄的「按鍵」名稱(nz[l])。要改顯示內容改 lines。 */
-   const gm=$('gtxt').value,lines=[];
-   if(j===0&&(gm==='name'||gm==='both'))lines.push(n.nm);
-   if(gm==='key'||gm==='both')lines.push(nz[l]);
-   const mh=Math.max(12,lines.length*13+4),tp=bot-Math.max(bot-top,mh);
-   gx.fillRect(x,tp,w,bot-tp);gx.shadowBlur=0;gx.globalAlpha=1;
-   if(n.bad){gx.strokeStyle='#ff4d4d';gx.lineWidth=2;gx.strokeRect(x,tp,w,bot-tp);gx.lineWidth=1}
-   gx.fillStyle='#0b0f14';gx.font='bold 12px system-ui,sans-serif';gx.textAlign='center';
-   lines.forEach((t,i)=>gx.fillText(t,x+w/2,bot-4-(lines.length-1-i)*13,w-2));
-  });
- });
- act.forEach(l=>{gx.globalAlpha=.3;gx.fillStyle=LCOL[l];gx.fillRect(LPOS[l]*lw,J-90,lw,90);gx.globalAlpha=1});
- gx.fillStyle='#e5e7eb';gx.fillRect(0,J-2,W,3);
- gx.fillStyle='#0b0f14';gx.fillRect(0,J+1,W,LH);
- const L=labels(),M=modl(),names=[M.Z,M.D,L.main[0],L.main[1],L.main[2],L.main[3],L.main[4],M.U,M.R];
- gx.textAlign='center';
- const on_=jOn();
- LORD.forEach((l,p)=>{
-  const x=p*lw;
-  if(act.has(l)||held.has(l)){gx.globalAlpha=.4;gx.fillStyle=LCOL[l];gx.fillRect(x+1,J+3,lw-2,LH-5);gx.globalAlpha=1}
-  gx.fillStyle='#e5e7eb';gx.font='bold 12px system-ui,sans-serif';gx.fillText(names[l],x+lw/2,J+24,lw-4);
-  gx.fillStyle='#8da2b8';gx.font='10px system-ui,sans-serif';gx.fillText(LSUB[l],x+lw/2,J+39);
-  if(on_)gx.fillText(GK[p].toUpperCase(),x+lw/2,J+12);
- });
- if(js.combo>1){gx.textAlign='right';gx.fillStyle='#fde68a';gx.font='bold 24px system-ui,sans-serif';gx.fillText(js.combo+' COMBO',W-10,32);gx.textAlign='center'}
- if(gj){const a=1-(performance.now()-gj.t)/700;if(a>0){gx.globalAlpha=a;gx.fillStyle=gj.col;gx.font='bold 26px system-ui,sans-serif';gx.fillText(gj.txt,W/2,J-110);gx.globalAlpha=1}}
- $('gscore').textContent=on_?scoreText():'';
- if(now<0){gx.fillStyle='rgba(255,255,255,.85)';gx.font='bold 54px system-ui,sans-serif';gx.fillText(Math.ceil(-now),W/2,J/2)}
- const k=GN.filter(n=>n.t<=now+.001).length,f=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
- $('gpos').textContent=GN.length?`第 ${k}/${GN.length} 個 · ${f(now)} / ${f(GT)}`:'';
- if(!gdrag)$('gseek').value=Math.max(0,now);
- requestAnimationFrame(gdraw);
-}
-requestAnimationFrame(gdraw);
-
-/* ============ 琴鍵 / 笛鍵 ============ */
-function toSrc(m){
- if($('mode').value==='note')return nm(m);
- const k=+$('key').value,r=m-(60+k),o=Math.floor(r/12),d=DN[((r%12)+12)%12];
- const mark=o>0?"'".repeat(o):o<0?','.repeat(-o):'';
- return d.replace(/(\d)/,'$1')+mark;
-}
-function press(m){
- tone(m+0,ac().currentTime+.01,.5);
- if($('append').checked){const s=$('src'),real=m-(+$('shift').value||0);s.value=(s.value.trim()+' '+toSrc(real)).trim();render()}
-}
-(function(){
- const kb=$('kb');let x=0;const W=40;
- for(let m=60;m<=84;m++){
-  const n=m%12,blk=[1,3,6,8,10].includes(n);
-  const d=document.createElement('div');d.dataset.m=m;
-  if(!blk){d.className='w';d.style.left=x+'px';d.innerHTML=(n===0||OC.includes(m)?nm(m):'')+'';x+=W}
-  else{d.className='k';d.style.left=(x-13)+'px'}
-  d.onmousedown=e=>{e.preventDefault();press(m)};
-  d.ontouchstart=e=>{e.preventDefault();press(m)};
-  kb.appendChild(d);
- }
- kb.style.width=x+'px';
-})();
-function buildPad(){
- const p=$('pad');p.innerHTML='';
- OC.forEach((m,i)=>{const b=document.createElement('button');b.innerHTML=`${chip(i)}<div class="nm">${nm(m)}</div>`;b.onclick=()=>press(m+(+$('padmod').value));p.appendChild(b)});
-}
-/* ============ 分享網址(GET 參數) ============
- * 範例:?mode=note&score=D4%20F4%20A4&bpm=100&ver=sw2d&timbre=fc
- * ★ 要新增 / 修改可帶入的參數,改下面 SHARE 表:[URL 參數名, 元素 id]
- * 另有 auto=1(載入後自動「一鍵平移」)、s=(score 的短別名)。 */
-const SHARE=[['mode','mode'],['key','key'],['score','src'],['ver','ver'],['shift','shift'],['bpm','bpm'],['timbre','tim'],['range','range']];
-function loadFromURL(){
- const q=new URLSearchParams(location.search);
- if(q.has('s')&&!q.has('score'))q.set('score',q.get('s'));
- SHARE.forEach(([k,id])=>{
-  if(!q.has(k))return;const el=$(id),v=q.get(k),old=el.value;el.value=v;
-  if(el.tagName==='SELECT'&&el.value!==v)el.value=old; // 不合法的選項值忽略
- });
- return q.get('auto')==='1';
-}
-function shareURL(){
- const q=new URLSearchParams();
- SHARE.forEach(([k,id])=>{if(k==='key'&&$('mode').value!=='num')return;q.set(k,$(id).value)});
- return location.origin+location.pathname+'?'+q.toString();
-}
-$('share').onclick=async()=>{
- const u=shareURL(),b=$('shareurl');b.value=u;let ok=false;
- try{await navigator.clipboard.writeText(u);ok=true}catch(e){b.select()}
- try{history.replaceState(null,'',u)}catch(e){}
- $('sharemsg').textContent=ok?'已複製':'請手動複製';
-};
-buildPad();$('src').value='B4:2 D5 A4:3 B4:2 D5 A4:3';$('mode').value='note';
-const autoFit=loadFromURL();render();if(autoFit)$('auto').click();
-</script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/game.js"></script>
+<script src="js/piano.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/export.js"></script>
+<script src="js/share.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
